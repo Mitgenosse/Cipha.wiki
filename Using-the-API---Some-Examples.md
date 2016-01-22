@@ -1,4 +1,4 @@
-## Using the API - Some Examples
+## 4 Explanations and 3 Examples
 
 Cipha already offers some methods to encrypt and decrypt data or files, hash data and overwrite files. Here you will find some examples on how to use this library.
 
