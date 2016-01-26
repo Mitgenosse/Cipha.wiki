@@ -4,7 +4,7 @@ Cipha already offers some methods to encrypt and decrypt data or files, hash dat
 
 ***
 ### First some information
-There is an abstract base class called Cipher. Cipher inherits the classes SymmetricCipher and AsymmetricCipher. Both are generic implementations of the base class.  
+There is an abstract base class called Cipher. Cipher inherits the classes SymmetricCipher and AsymmetricCipher. Both are generic implementations of the base class, whilst AsymmetricCipher itself is declared as abstract.  
 
 ```c# 
 public abstract class Cipher : IDisposable { }
@@ -12,7 +12,7 @@ public abstract class Cipher : IDisposable { }
 public class SymmetricCipher<T> : Cipher
         where T : SymmetricAlgorithm, new()  { }
 
-public class AsymmetricCipher<T> : Cipher
+public abstract class AsymmetricCipher<T> : Cipher
         where T : AsymmetricAlgorithm, new() { }
 ```
 
@@ -74,7 +74,7 @@ using(var cipher = new SymmetricCipher<RijndaelManaged>("farqry", "BloodyHellM8"
 ```
 
 ***
-Asymmetric encryption using RSA. The key size is set in the constructor to 2048 bit **(1024 is default)**.  
+Asymmetric encryption using RSA. The key size is, by default, set in the constructor to be 2048 bit long.  
 The AsymmetricCipher provides a method to export the configuration of this instance as a string. You can export it in plain text or encrypt it using any symmetric algorithm you like with the `cipher.ToEncryptedXmlString<AesManaged(true, passwd, salt)`. **The true indicated that the private key should also be exported. Export only if needed.**
 The constructor accepts a plain xml config string, or an encrypted. _To use the encrypted string, you need to specify the password and salt_ (optional keySize and amount of hash iterations to derive the key).
 ```c#
@@ -87,13 +87,13 @@ string encryptedKey = "";
 string encryptedString;
 string decryptedString;
 
-using (var cipher = new AsymmetricCipher<RSACryptoServiceProvider>(new RSACryptoServiceProvider(2048)))
+using (var cipher = new RSACipher<RSACryptoServiceProvider>(new RSACryptoServiceProvider(2048)))
 {
     encryptedString = cipher.EncryptToString(plainString);
     encryptedKey = cipher.ToEncryptedXmlString<AesManaged>(true, passwd, salt);
 }
 
-using (var cipher = new AsymmetricCipher<RSACryptoServiceProvider>(encryptedKey, passwd, salt))
+using (var cipher = new RSACipher<RSACryptoServiceProvider>(encryptedKey, passwd, salt))
 {
     decryptedString = cipher.DecryptToString(encryptedString);
 }
