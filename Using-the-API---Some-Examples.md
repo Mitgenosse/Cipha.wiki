@@ -4,7 +4,7 @@ Cipha already offers some methods to encrypt and decrypt data or files, hash dat
 
 ***
 ### First some information
-There is an abstract base class called Cipher. Cipher inherits the classes SymmetricCipher and AsymmetricCipher. Both are generic implementations of the base class, whilst AsymmetricCipher itself is declared as abstract.  
+There is an abstract base class called Cipher. Cipher inherits the classes SymmetricCipher and AsymmetricCipher. Both are generic implementations of the base class, whilst AsymmetricCipher itself is declared as abstract. The different implementations of the asymmetric algorithms are derived from it.  
 
 ```c# 
 public abstract class Cipher : IDisposable { }
@@ -22,13 +22,13 @@ Some symmetric algorithms are
 * AesManaged
 * RC2CryptoServiceProvider
 * TrippleDESCryptoServiceProvider
-* RijndaelManaged
+* RijndaelManaged  
 More can be found on [msdn](https://msdn.microsoft.com/en-us/library/system.security.cryptography.symmetricalgorithm%28v=vs.110%29.aspx)  
 
 Some asymmetric algorithms are
 * RSACryptoServiceProvider
 * DSACryptoServiceProvider
-* ECDiffieHellman
+* ECDiffieHellman  
 More can be found on [msdn](https://msdn.microsoft.com/en-us/library/system.security.cryptography.asymmetricalgorithm%28v=vs.110%29.aspx)  
 
 _Note: The only asymmetric algorithm which is capable of encryption and decryption is RSA and derivates._
@@ -44,14 +44,15 @@ string passwd = "mypasswd2";
 string salt = "mysalt1337bb44";
 byte[] encryptArr;
 byte[] decryptArr;
+byte[] iv;
 
-using (var cipher = new SymmetricCipher<AesManaged>(passwd, salt))
+using (var cipher = new SymmetricCipher<AesManaged>(passwd, salt, out iv))
 {
     encryptArr = cipher.Encrypt(plainText);
     // string encryptedBase64String = cipher.EncryptToString(plainText); // EncryptToString returns the encrypted data as a string
 }
 
-using (var cipher = new SymmetricCipher<AesManaged>(passwd, salt))
+using (var cipher = new SymmetricCipher<AesManaged>(passwd, salt, iv))
 {
     decryptArr = cipher.Decrypt(encryptArr);
     // string dcryptedBase64String = cipher.DecryptToString(plainText); // DecryptToString returns the decrypted data as a string
@@ -60,12 +61,21 @@ using (var cipher = new SymmetricCipher<AesManaged>(passwd, salt))
 
 ***
 
-Symmetric encryption of a file using Rijndael, the password "farqry", the salt "BloodyHellM8", a key size of 128 bit (256 standard), and 10500 iterations to derive the key and IV of the algorithm (10000 is standard and recommended. Everything above makes it harder to crack)
+Symmetric encryption of a file using Rijndael, the password "farqry", the salt "BloodyHellM8", a key size of 128 bit (256 standard), and 10500 iterations to derive the key and IV of the algorithm (10000 is standard and recommended. Everything above makes it harder to crack). The IV will be generated and provided via >out fun<.
 ```c#
-using(var cipher = new SymmetricCipher<RijndaelManaged>("farqry", "BloodyHellM8", 128, 10500))
+string password = "farqry";
+string salt = "BloodyHellM8";
+byte[] iv;
+using (var cipher = new SymmetricCipher<RijndaelManaged>(password, salt, out iv, 128, 10500))
 {
     // Pass the SymmetricCipher to be used to the constructor
-    using(var stream = new CipherStream<RijndaelManaged>(cipher))
+    using (var stream = new CipherStream<RijndaelManaged>(cipher))
+    {
+        stream.EncryptFile("plainData.rar", "superhiddenData.rar");
+        // stream.DecryptFile("superhiddenData.rar", "plainDataAgain.rar");
+    }
+    // Stream can also be initialized via CreateStream()
+    using(var stream = cipher.CreateStream())
     {
         stream.EncryptFile("plainData.rar", "superhiddenData.rar");
         // stream.DecryptFile("superhiddenData.rar", "plainDataAgain.rar");
